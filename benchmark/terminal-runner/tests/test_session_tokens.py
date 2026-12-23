@@ -109,3 +109,17 @@ def test_keep_existing_counter_defaults_and_total_gate(
 
 def test_no_usable_round_omits_report(runner: Any, tmp_path: Path) -> None:
     assert _collect(runner, tmp_path, _message(input=True, totalTokens=1)) is None
+
+
+def test_replayed_entry_does_not_inflate_rounds(runner: Any, tmp_path: Path) -> None:
+    def turn(key: str) -> bytes:
+        event = json.loads(_message(input=7, output=3, totalTokens=10))
+        event["id"] = key
+        return json.dumps(event).encode()
+
+    first, second = turn("a"), turn("b")
+    legacy = _message(input=7, output=3, totalTokens=10)
+    expected = _collect(runner, tmp_path / "clean", first, second, legacy, legacy)
+    assert expected is not None and expected["total_tokens"] == 40
+    actual = _collect(runner, tmp_path / "retry", first, second, first, legacy, legacy)
+    assert actual == expected

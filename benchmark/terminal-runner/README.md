@@ -153,6 +153,9 @@ It ignores `*.trajectory.jsonl` files even if they were written later.
 If the selected transcript has no usable rounds, the runner omits usage
 instead of borrowing it from an older session.
 
+A repeated transcript entry ID contributes only its first valid round.
+Entries without an ID are counted separately even when usage matches.
+
 Only assistant messages count toward model usage. The runner also accepts
 older records without a `message.role` field. It skips malformed records
 and messages with any other role without changing totals or input deltas.
